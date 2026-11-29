@@ -99,7 +99,7 @@ READMEに初回セットアップと実行コマンドを記載する。対象�
 | 作業場所 | 主なファイルと使い方 |
 |---|---|
 | `work/<動画ID>/<台本版>/` | `research.json` は出典と取得状況、`script.json` は制作元、`script.md` は人間用、`readings-delta.json` は読みの差分案、`review.json` はレビュー対象の一覧とハッシュ。手で直した台本は新しい版として取り込む |
-| `artifacts/<動画ID>/<制作試行>/` | 合成音声、タイミング、途中映像、読みの照合結果、検証結果など。再利用は入力と承認を照合して行う |
+| `artifacts/<動画ID>/<制作試行>/` | 合成音声、タイミング、途中映像、読みの照合結果、検証結果など。再試行は新しいフォルダを作る |
 | `deliverables/inshi-juku/videos/<動画ID>/<納品版>/` | `video.mp4`、`thumbnail.png`、`captions.srt`、`transcript.txt`、`title.txt`、`description.txt`、`verification.json`、`checksums.sha256`。人間が通し視聴と投稿に使う |
 
 別のAIに渡すときは、配布フォルダに加え、対象案件の台本版一式・受け取り側で検証できる承認記録を渡す。作業後に共通の読み一覧を別の環境で使う場合は、最新版を引き継ぐ。
