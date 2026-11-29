@@ -1,0 +1,105 @@
+# 院試塾の動画制作フォルダの配布設計
+
+Gitからcloneした場合も、ZIPを展開した場合も、ルートのREADMEから始める。AIへの指示、制作ツール、サンプルを配る。案件の状態は実行時にフォルダ内へ書き出すため、前のチャット履歴がなくても作業を引き継げる。工程と承認条件は [制作ワークフロー](WORKFLOW.md) に従う。
+
+## 配布する構成案
+
+```text
+inshijuku-video-kit/
+├── README.md
+├── WORKFLOW.md
+├── AGENTS.md
+├── CLAUDE.md
+├── .gitignore
+├── package.json
+├── package-lock.json
+├── config/
+│   ├── channel.json
+│   ├── toolchain.json
+│   └── readings.json
+├── sources/
+│   └── inshijuku-profile.md
+├── prompts/
+│   ├── plan-and-research.md
+│   ├── draft-script.md
+│   └── produce-video.md
+├── schemas/
+│   ├── script.v1.schema.json
+│   ├── readings.v1.schema.json
+│   └── receipt.v1.schema.json
+├── scripts/
+│   ├── setup.ts
+│   ├── check.ts
+│   ├── prepare-review.ts
+│   ├── verify-approval.ts
+│   ├── render.ts
+│   └── verify-video.ts
+├── templates/
+│   └── practical-guide/
+│       ├── opening.html
+│       ├── scene.html
+│       ├── design.css
+│       └── credits.md
+└── examples/
+    └── lab-visit/
+        ├── request.md
+        └── expected.md
+```
+
+ファイル名は実装案。READMEには対応OS、初回に必要な依存取得、実際に確認したコマンドを記載する。最初の受入環境は既存制作で使用したWindowsを想定し、ほかのOSは実機で検証してから対応範囲に加える。
+
+### 入口と設定
+
+| ファイル | 役割 |
+|---|---|
+| `README.md` | 利用者向けの入口。clone・ZIP展開後のセットアップ、環境確認、各段階の依頼文、生成物の場所を案内する。コマンドを実行できないAIに渡す場合も、READMEを先に読ませる |
+| `WORKFLOW.md` | 工程、AIが台本提出で終了する条件、人間の承認手順、再開と再承認の条件を定める |
+| `AGENTS.md` | ChatGPTやCodexなどに渡す短い入口。READMEとWORKFLOWを参照させる |
+| `CLAUDE.md` | Claudeに渡す短い入口。同じREADMEとWORKFLOWを参照させる |
+| `.gitignore` | 作業状態、音声・映像素材、完成品、ローカル環境情報や秘密情報を履歴から除外する。配布ZIPを作る場合も、配布対象を絞って収録する |
+| `package.json` / `package-lock.json` | 実行コマンド、対応ランタイム、依存関係と固定バージョンを管理する。初回準備と通常制作で同じ依存を使う |
+| `config/channel.json` | 院試塾のチャンネルID、公式サイトURL、画角、想定尺、ナレーター数、3秒OP、投稿用リンクなどの既定値 |
+| `config/toolchain.json` | VOICEVOX、話者、FFmpeg、レンダラー、日本語フォントの対応バージョンと取得・検出方法。ローカルの絶対パスは利用環境で設定する |
+| `config/readings.json` | 共通の用語集。各項目は「表記」と「期待する読み」の2つ。制作時に承認済みの新出語を、重複や衝突を確認して追記する |
+| `sources/inshijuku-profile.md` | 企画前に読む院試塾のプロフィール。想定視聴者、支援内容、公式に確認できた方針、出典URL、確認日を載せる。案件に必要な情報が欠けていれば公式サイトを調べる |
+
+### 指示・検証・制作
+
+| ファイル | 役割 |
+|---|---|
+| `prompts/plan-and-research.md` | 院試塾の理解から企画を始める。公式サイトの確認が必要な条件、企画案の項目、根拠の記録方法を指定する |
+| `prompts/draft-script.md` | 台詞と画面指示を分けて台本化する。公式情報が得られない場合の警告、読みの差分案、提出後にAIが応答を終える条件を指定する |
+| `prompts/produce-video.md` | 承認済み台本を使う単独の制作依頼用。読みの照合、音声と映像の生成、字幕同期、検査・納品の順序を指定する |
+| `schemas/script.v1.schema.json` | 制作元の台本JSONを検証する。章・発話・順序、画面指示、参照、チャンネル設定、公式情報の取得状況を定義する |
+| `schemas/readings.v1.schema.json` | 表記と期待する読みの2項目を検証する。重複や衝突の判定は読み一覧を更新する処理でも行う |
+| `schemas/receipt.v1.schema.json` | 承認記録の形式を検証する。動画ID、台本版、レビュー対象のハッシュ、承認者、日時、決定などを定義する |
+| `scripts/setup.ts` / `scripts/check.ts` | 初回準備と環境の事前検査。依存、対応OS、日本語表示、ローカル音声合成などを調べ、不足項目と対処方法を表示する |
+| `scripts/prepare-review.ts` | 台本JSONから、人間がコピーできるMarkdownとレビュー対象のファイル一覧を生成。公式情報の取得状況に応じて指定の警告を先頭に出し、保存した版の識別情報を表示する |
+| `scripts/verify-approval.ts` | 人間が管理する承認元に問い合わせるか、受け渡し用の署名付き承認を検証する。対象や内容が異なれば、収録・描画を始める前に処理を止める |
+| `scripts/render.ts` | 承認照合を必須とする制作の入口。用語の読みを検証し、音声に合わせて動画と字幕を組み立てる。失敗時は確認済みの工程から再開できる |
+| `scripts/verify-video.ts` | 映像・音声が全編デコードできるか、尺、字幕範囲、OP、欠落ファイル、ハッシュを検査して結果を保存する |
+| `templates/practical-guide/opening.html` | 導入のあとに挿入する3秒OP |
+| `templates/practical-guide/scene.html` / `design.css` | メール例、質問カード、逆算図、訪問メモなどの共通レイアウトと見た目。制作データを入れて画面を作る |
+| `templates/practical-guide/credits.md` | 同梱素材の出どころと利用条件、収録に使う話者のクレジットを記録する |
+| `examples/lab-visit/request.md` / `expected.md` | 短い架空案件の入力例と期待結果。台本停止、取得失敗時の警告、承認後の再開を確認できる |
+
+承認操作はユーザー専用の経路で行う。受け渡しに署名付き承認を用いる場合、秘密鍵と検証に使う信頼済みの公開鍵は人間側で管理し、制作処理は作業フォルダの自己申告でそれらを差し替えない。承認形式を定めるだけでは承認者を確認できないため、実装時に承認元と制作側の境界を検証する。
+
+## 制作時に生成されるフォルダ
+
+| 作業場所 | 主なファイルと使い方 |
+|---|---|
+| `work/<動画ID>/request.md` | 採用した題材、視聴者、目的、制作の指定を記録する |
+| `work/<動画ID>/<台本版>/` | `research.json` は出典と取得状況、`script.json` は制作元、`script.md` は人間用、`readings-delta.json` は読みの差分案、`review.json` はレビュー対象の一覧とハッシュ。手で直した台本は新しい版として取り込む |
+| `work/<動画ID>/state.json` | 現在の台本版、レビュー待ちなどの進捗、関連する試行への参照。承認の有効性は人間側の承認記録から確認する |
+| `artifacts/<動画ID>/<制作試行>/` | 合成音声、タイミング、途中映像、読みの照合結果、検証結果など。再利用は入力と承認を照合して行う |
+| `deliverables/inshi-juku/videos/<動画ID>/<納品版>/` | `video.mp4`、`thumbnail.png`、`captions.srt`、`transcript.txt`、`title.txt`、`description.txt`、`verification.json`、`checksums.sha256`。人間が通し視聴と投稿に使う |
+
+別のAIに渡すときは、配布フォルダに加え、対象案件の依頼書・台本版一式・受け取り側で検証できる承認記録を渡す。中断から再開する場合は、必要な試行データも合わせて渡す。作業後に共通の読み一覧を別の環境で使う場合は、最新版を引き継ぐ。
+
+## 初回利用の確認手順
+
+1. READMEのセットアップと環境チェックを実行する。
+2. サンプルの題材で台本を作り、台本提出で作業が終了することを確認する。情報取得に失敗する試験では、台本の1行目に指定警告が出ることも確認する。
+3. 未承認の動画制作が停止することを確認し、人間が指定版を承認してから、別の実行で制作を始める。
+4. 生成した短い動画と納品ファイルを開いて確認する。cloneとZIP展開の両方で同じ結果を確認する。
