@@ -1,0 +1,26 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; }
+body {
+  color: #f1f6fd;
+  font: 700 37px/1.4 Meiryo, "Yu Gothic", sans-serif;
+  background: radial-gradient(ellipse at 14% -8%, #2d4a70, transparent 62%),
+    radial-gradient(circle at 90% 85%, #183957, transparent 47%), #0a1426;
+}
+body::before { content: ""; position: absolute; inset: 0; opacity: .27;
+  background-image: radial-gradient(#8199bf 1.1px, transparent 1.5px);
+  background-size: 33px 33px; pointer-events: none; }
+header { position: absolute; inset: 35px 76px auto; display: flex; justify-content: space-between; align-items: center; font-size: 28px; }
+header span { background: #f3cf71; color: #182537; padding: 4px 18px; border-radius: 8px; }
+header b { color: #edcf80; }
+.scene { position: absolute; inset: 112px 75px 226px; overflow: hidden; padding: 52px 65px;
+  border: 2px solid #547398; border-radius: 28px; background: linear-gradient(135deg, #193450, #102238);
+  box-shadow: 0 20px 55px #060c18aa; }
+h1 { font-size: 70px; line-height: 1.22; margin: 0 0 39px; overflow-wrap: anywhere; }
+ul { display: grid; margin: 0; padding: 0; gap: 18px; }
+li { list-style: none; border-radius: 10px; padding: 15px 23px; background: #203b57;
+  border: 1px solid #6686aa; border-left: 7px solid #f1d178; overflow-wrap: anywhere; }
+.opening { position: absolute; inset: 130px 110px; display: grid; align-content: center; justify-items: center; text-align: center; }
+.opening span { color: #f1d178; font-size: 40px; letter-spacing: .16em; }
+.opening h1 { font-size: 102px; margin: 15px 0; }
+.opening hr { width: 160px; height: 6px; border: 0; background: #f1d178; }
+.opening p { color: #d3e4f7; max-width: 1460px; }

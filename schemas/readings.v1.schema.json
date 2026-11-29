@@ -1,0 +1,14 @@
+{
+  "$id": "https://inshijuku.local/schemas/readings.v1",
+  "type": "array",
+  "maxItems": 10000,
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["surface", "reading"],
+    "properties": {
+      "surface": { "type": "string", "minLength": 1, "maxLength": 60, "pattern": "^\\S+$" },
+      "reading": { "type": "string", "minLength": 1, "maxLength": 75, "pattern": "^[ぁ-ゖァ-ヺー]+$" }
+    }
+  }
+}

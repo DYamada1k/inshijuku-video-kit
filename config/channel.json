@@ -1,0 +1,13 @@
+{
+  "id": "inshi-juku",
+  "name": "院試塾",
+  "website": "https://nishi28.com/",
+  "template": "practical-guide",
+  "width": 1920,
+  "height": 1080,
+  "fps": 24,
+  "targetSeconds": [240, 300],
+  "openingSeconds": 3,
+  "speaker": 2,
+  "voiceCredit": "VOICEVOX:四国めたん"
+}

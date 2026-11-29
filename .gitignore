@@ -1,0 +1,9 @@
+/node_modules/
+/work/
+/artifacts/
+/deliverables/
+.env
+.env.*
+*.pem
+*.key
+*.log

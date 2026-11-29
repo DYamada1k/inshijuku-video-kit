@@ -1,0 +1,18 @@
+{
+  "name": "inshijuku-video-kit",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24.12.0 <25" },
+  "scripts": {
+    "setup": "node scripts/setup.ts",
+    "check": "node scripts/check.ts",
+    "draft": "node scripts/prepare-review.ts",
+    "approval:keygen": "node scripts/human-approval.ts keygen",
+    "approval:sign": "node scripts/human-approval.ts sign",
+    "production": "node scripts/render.ts",
+    "verify": "node scripts/verify-video.ts",
+    "test": "node --test tests/workflow.test.ts"
+  },
+  "dependencies": { "ajv": "8.20.0", "puppeteer-core": "25.19.0" }
+}

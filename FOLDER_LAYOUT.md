@@ -2,7 +2,7 @@
 
 Gitからcloneした場合も、ZIPを展開した場合も、ルートのREADMEから始める。AIへの指示、制作ツール、サンプルを配る。案件の状態は実行時にフォルダ内へ書き出すため、前のチャット履歴がなくても作業を引き継げる。工程と承認条件は [制作ワークフロー](WORKFLOW.md) に従う。
 
-## 配布する構成案
+## 配布する構成
 
 ```text
 inshijuku-video-kit/
@@ -32,6 +32,10 @@ inshijuku-video-kit/
 │   ├── check.ts
 │   ├── prepare-review.ts
 │   ├── verify-approval.ts
+│   ├── human-approval.ts
+│   ├── common.ts
+│   ├── environment.ts
+│   ├── voice.ts
 │   ├── render.ts
 │   └── verify-video.ts
 ├── templates/
@@ -40,13 +44,16 @@ inshijuku-video-kit/
 │       ├── scene.html
 │       ├── design.css
 │       └── credits.md
+├── tests/
+│   └── workflow.test.ts
 └── examples/
     └── lab-visit/
         ├── request.md
-        └── expected.md
+        ├── expected.md
+        └── script.json
 ```
 
-ファイル名は実装案。READMEには対応OS、初回に必要な依存取得、実際に確認したコマンドを記載する。最初の受入環境は既存制作で使用したWindowsを想定し、ほかのOSは実機で検証してから対応範囲に加える。
+READMEに初回セットアップと実行コマンドを記載する。対象はWindows。ほかのOSは実機で検証してから対応範囲に加える。
 
 ### 入口と設定
 
@@ -75,13 +82,15 @@ inshijuku-video-kit/
 | `schemas/receipt.v1.schema.json` | 承認記録の形式を検証する。動画ID、台本版、レビュー対象のハッシュ、承認者、日時、決定などを定義する |
 | `scripts/setup.ts` / `scripts/check.ts` | 初回準備と環境の事前検査。依存、対応OS、日本語表示、ローカル音声合成などを調べ、不足項目と対処方法を表示する |
 | `scripts/prepare-review.ts` | 台本JSONから、人間がコピーできるMarkdownとレビュー対象のファイル一覧を生成。公式情報の取得状況に応じて指定の警告を先頭に出し、保存した版の識別情報を表示する |
-| `scripts/verify-approval.ts` | 人間が管理する承認元に問い合わせるか、受け渡し用の署名付き承認を検証する。対象や内容が異なれば、収録・描画を始める前に処理を止める |
-| `scripts/render.ts` | 承認照合を必須とする制作の入口。用語の読みを検証し、音声に合わせて動画と字幕を組み立てる。失敗時は確認済みの工程から再開できる |
+| `scripts/verify-approval.ts` / `human-approval.ts` | 署名付き承認を検証する。人間用の署名操作は独立したコマンドで行い、対象や内容が異なれば制作は収録前に停止する |
+| `scripts/common.ts` / `environment.ts` / `voice.ts` | 共通の入力検証、環境・VOICEVOX接続確認、読みの照合と補正、共通読み一覧の更新を行う |
+| `scripts/render.ts` | 承認照合を必須とする制作の入口。用語の読みを検証し、音声に合わせて動画と字幕を組み立てる。再試行は新しい試行フォルダを使用する |
 | `scripts/verify-video.ts` | 映像・音声が全編デコードできるか、尺、字幕範囲、OP、欠落ファイル、ハッシュを検査して結果を保存する |
 | `templates/practical-guide/opening.html` | 導入のあとに挿入する3秒OP |
 | `templates/practical-guide/scene.html` / `design.css` | メール例、質問カード、逆算図、訪問メモなどの共通レイアウトと見た目。制作データを入れて画面を作る |
 | `templates/practical-guide/credits.md` | 同梱素材の出どころと利用条件、収録に使う話者のクレジットを記録する |
-| `examples/lab-visit/request.md` / `expected.md` | 短い架空案件の入力例と期待結果。台本停止、取得失敗時の警告、承認後の再開を確認できる |
+| `examples/lab-visit/request.md` / `script.json` / `expected.md` | 短い架空案件の依頼、台本入力と期待結果。台本停止と承認後の再開を確認できる |
+| `tests/workflow.test.ts` | 台本提出での停止、取得失敗時の警告、署名や改変の検査に使う自動テスト |
 
 承認操作はユーザー専用の経路で行う。受け渡しに署名付き承認を用いる場合、秘密鍵と検証に使う信頼済みの公開鍵は人間側で管理し、制作処理は作業フォルダの自己申告でそれらを差し替えない。承認形式を定めるだけでは承認者を確認できないため、実装時に承認元と制作側の境界を検証する。
 
@@ -89,13 +98,11 @@ inshijuku-video-kit/
 
 | 作業場所 | 主なファイルと使い方 |
 |---|---|
-| `work/<動画ID>/request.md` | 採用した題材、視聴者、目的、制作の指定を記録する |
 | `work/<動画ID>/<台本版>/` | `research.json` は出典と取得状況、`script.json` は制作元、`script.md` は人間用、`readings-delta.json` は読みの差分案、`review.json` はレビュー対象の一覧とハッシュ。手で直した台本は新しい版として取り込む |
-| `work/<動画ID>/state.json` | 現在の台本版、レビュー待ちなどの進捗、関連する試行への参照。承認の有効性は人間側の承認記録から確認する |
 | `artifacts/<動画ID>/<制作試行>/` | 合成音声、タイミング、途中映像、読みの照合結果、検証結果など。再利用は入力と承認を照合して行う |
 | `deliverables/inshi-juku/videos/<動画ID>/<納品版>/` | `video.mp4`、`thumbnail.png`、`captions.srt`、`transcript.txt`、`title.txt`、`description.txt`、`verification.json`、`checksums.sha256`。人間が通し視聴と投稿に使う |
 
-別のAIに渡すときは、配布フォルダに加え、対象案件の依頼書・台本版一式・受け取り側で検証できる承認記録を渡す。中断から再開する場合は、必要な試行データも合わせて渡す。作業後に共通の読み一覧を別の環境で使う場合は、最新版を引き継ぐ。
+別のAIに渡すときは、配布フォルダに加え、対象案件の台本版一式・受け取り側で検証できる承認記録を渡す。作業後に共通の読み一覧を別の環境で使う場合は、最新版を引き継ぐ。
 
 ## 初回利用の確認手順
 

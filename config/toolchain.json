@@ -1,0 +1,7 @@
+{
+  "node": "24.12+ (24.x)",
+  "chrome": { "windows": ["C:/Program Files/Google/Chrome/Application/chrome.exe", "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe"], "override": "KIT_CHROME" },
+  "voicevox": { "port": 50021, "override": "KIT_VOICEVOX_PORT" },
+  "ffmpeg": { "executable": "ffmpeg", "probe": "ffprobe", "requires": ["libx264", "aac", "libass"] },
+  "japaneseFont": "Meiryo"
+}

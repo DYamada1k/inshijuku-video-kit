@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "videoId": "sample-lab-visit",
+  "revision": "v001",
+  "title": "研究室訪問前に確認すること",
+  "objective": "専攻の案内を開き、訪問で聞きたいことを一つ書く。",
+  "sourceStatus": "available",
+  "sourceNote": "2026年11月30日に確認した院試塾公式資料を参照する動作確認用の台本。",
+  "sources": [
+    {
+      "name": "院試塾「研究室訪問ですべき質問５選」",
+      "url": "https://nishi28.com/laboratoryvisit-inshijuku/",
+      "checked": "2026-11-30",
+      "claim": "訪問時に受験準備や研究生活などを質問する。"
+    }
+  ],
+  "readings": [
+    { "surface": "専攻", "reading": "せんこう" }
+  ],
+  "scenes": [
+    {
+      "chapter": "導入",
+      "heading": "初めての研究室訪問",
+      "screen": ["案内を確認する", "当日聞きたいことを一つ決める"],
+      "narration": "研究室訪問の前に、専攻の案内を確認します。"
+    },
+    {
+      "chapter": "訪問前",
+      "heading": "質問を一つ書く",
+      "screen": ["案内で連絡方法を確認", "質問例　過去問を見たあと、何から勉強しましたか？"],
+      "narration": "過去問を見て分からなかったことを一つ書きます。"
+    }
+  ]
+}
