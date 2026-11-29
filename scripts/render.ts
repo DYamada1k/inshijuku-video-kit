@@ -125,6 +125,10 @@ writeFileSync(join(attempt, 'narration.pcm'), Buffer.concat(pcm), {flag:'wx'});
 run('ffmpeg', ['-n','-v','error','-f','concat','-safe','1','-i','parts.txt','-f','s16le','-ar','48000','-ac','1',
   '-i','narration.pcm','-map','0:v:0','-map','1:a:0','-c:v','copy','-c:a','aac','-b:a','160k','-movflags','+faststart','video.mp4'], attempt);
 const verification = verifyVideo(join(attempt, 'video.mp4'), config, frame);
+const durationInTarget = verification.durationSeconds >= config.targetSeconds[0] &&
+  verification.durationSeconds <= config.targetSeconds[1];
+if (!durationInTarget && !id.startsWith('sample-'))
+  console.warn('実尺 ' + verification.durationSeconds.toFixed(1) + ' 秒。目安 ' + config.targetSeconds.join('〜') + ' 秒との差を確認してください。');
 const fmt = (frames: number) => csvTime(frames / fps);
 writeFileSync(join(attempt, 'captions.srt'), timeline.map((caption, i) =>
   [i + 1, fmt(caption.from) + ' --> ' + fmt(caption.to), ...caption.text].join('\n')).join('\n\n') + '\n', {flag:'wx'});
@@ -136,7 +140,8 @@ run('ffmpeg', ['-n','-v','error','-i','card-0.png','-vf','scale=1280:720','-fram
 const additions = mergeReadings(readings);
 const {chrome: _chromePath, ...versions} = tools;
 writeJson(join(attempt, 'verification.json'), {
-  ...verification, openingFrames: config.openingSeconds * fps, captions: timeline.length,
+  ...verification, targetSeconds: config.targetSeconds, durationInTarget,
+  openingFrames: config.openingSeconds * fps, captions: timeline.length,
   reviewHash: receipt.reviewHash, addedReadings: additions, tools: {...versions, voicevox, chrome: chromeVersion},
 });
 mkdirSync(targetBase, {recursive: true});

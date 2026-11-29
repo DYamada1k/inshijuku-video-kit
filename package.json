@@ -8,6 +8,8 @@
     "setup": "node scripts/setup.ts",
     "check": "node scripts/check.ts",
     "draft": "node scripts/prepare-review.ts",
+    "approval:setup": "node scripts/human-approval.ts setup",
+    "review": "node scripts/human-approval.ts review",
     "approval:keygen": "node scripts/human-approval.ts keygen",
     "approval:sign": "node scripts/human-approval.ts sign",
     "production": "node scripts/render.ts",

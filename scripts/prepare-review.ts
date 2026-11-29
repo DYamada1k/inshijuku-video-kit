@@ -1,4 +1,5 @@
-import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
+import {mkdirSync, readFileSync, renameSync, writeFileSync} from 'node:fs';
+import {randomUUID} from 'node:crypto';
 import {join} from 'node:path';
 import {checked, json, reviewPath, root, sha, warning, writeJson} from './common.ts';
 import type {Reading, Script} from './common.ts';
@@ -45,5 +46,9 @@ writeFileSync(join(path, 'script.md'), markdown, {flag: 'wx'});
 const files = Object.fromEntries(['channel.json', 'readings-delta.json', 'readings.json', 'research.json', 'script.json', 'script.md']
   .map(name => [name, sha(readFileSync(join(path, name)))]));
 writeJson(join(path, 'review.json'), {schemaVersion: 1, videoId: script.videoId, revision: script.revision, files});
+const reviewHash = sha(readFileSync(join(path, 'review.json')));
+const pending = join(root, 'work', 'review-' + randomUUID() + '.tmp');
+writeJson(pending, {videoId: script.videoId, revision: script.revision, reviewHash});
+renameSync(pending, join(root, 'work', 'current-review.json'));
 console.log(markdown + '\n台本レビュー待ち。ここで作業を終了します。\n' +
-  'レビュー SHA-256 ' + sha(readFileSync(join(path, 'review.json'))));
+  'レビュー SHA-256 ' + reviewHash);

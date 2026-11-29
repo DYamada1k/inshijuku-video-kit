@@ -33,6 +33,7 @@ inshijuku-video-kit/
 │   ├── prepare-review.ts
 │   ├── verify-approval.ts
 │   ├── human-approval.ts
+│   ├── review-choice.ts
 │   ├── common.ts
 │   ├── environment.ts
 │   ├── voice.ts
@@ -83,6 +84,7 @@ READMEに初回セットアップと実行コマンドを記載する。対象�
 | `scripts/setup.ts` / `scripts/check.ts` | 初回準備と環境の事前検査。依存、対応OS、日本語表示、ローカル音声合成などを調べ、不足項目と対処方法を表示する |
 | `scripts/prepare-review.ts` | 台本JSONから、人間がコピーできるMarkdownとレビュー対象のファイル一覧を生成。公式情報の取得状況に応じて指定の警告を先頭に出し、保存した版の識別情報を表示する |
 | `scripts/verify-approval.ts` / `human-approval.ts` | 署名付き承認を検証する。人間用の署名操作は独立したコマンドで行い、対象や内容が異なれば制作は収録前に停止する |
+| `scripts/review-choice.ts` | 最新の提出内容とレビュー対象を照合し、「承認」と修正コメントを区別する |
 | `scripts/common.ts` / `environment.ts` / `voice.ts` | 共通の入力検証、環境・VOICEVOX接続確認、読みの照合と補正、共通読み一覧の更新を行う |
 | `scripts/render.ts` | 承認照合を必須とする制作の入口。用語の読みを検証し、音声に合わせて動画と字幕を組み立てる。再試行は新しい試行フォルダを使用する |
 | `scripts/verify-video.ts` | 映像・音声が全編デコードできるか、尺、字幕範囲、OP、欠落ファイル、ハッシュを検査して結果を保存する |
@@ -99,6 +101,7 @@ READMEに初回セットアップと実行コマンドを記載する。対象�
 | 作業場所 | 主なファイルと使い方 |
 |---|---|
 | `work/<動画ID>/<台本版>/` | `research.json` は出典と取得状況、`script.json` は制作元、`script.md` は人間用、`readings-delta.json` は読みの差分案、`review.json` はレビュー対象の一覧とハッシュ。手で直した台本は新しい版として取り込む |
+| `work/current-review.json` | 最近提出されたレビュー対象を示す。修正コメントは、該当する台本版の `feedback.json` に保存する |
 | `artifacts/<動画ID>/<制作試行>/` | 合成音声、タイミング、途中映像、読みの照合結果、検証結果など。再試行は新しいフォルダを作る |
 | `deliverables/inshi-juku/videos/<動画ID>/<納品版>/` | `video.mp4`、`thumbnail.png`、`captions.srt`、`transcript.txt`、`title.txt`、`description.txt`、`verification.json`、`checksums.sha256`。人間が通し視聴と投稿に使う |
 
