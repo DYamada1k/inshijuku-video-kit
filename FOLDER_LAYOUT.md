@@ -10,6 +10,7 @@ inshijuku-video-kit/
 ├── WORKFLOW.md
 ├── AGENTS.md
 ├── CLAUDE.md
+├── 台本を確認.cmd
 ├── .gitignore
 ├── package.json
 ├── package-lock.json
@@ -32,7 +33,7 @@ inshijuku-video-kit/
 │   ├── check.ts
 │   ├── prepare-review.ts
 │   ├── verify-approval.ts
-│   ├── human-approval.ts
+│   ├── review-server.ts
 │   ├── review-choice.ts
 │   ├── common.ts
 │   ├── environment.ts
@@ -64,6 +65,7 @@ READMEに初回セットアップと実行コマンドを記載する。対象�
 | `WORKFLOW.md` | 工程、AIが台本提出で終了する条件、人間の承認手順、再開と再承認の条件を定める |
 | `AGENTS.md` | ChatGPTやCodexなどに渡す短い入口。READMEとWORKFLOWを参照させる |
 | `CLAUDE.md` | Claudeに渡す短い入口。同じREADMEとWORKFLOWを参照させる |
+| `台本を確認.cmd` | Windowsでダブルクリックして、人間用の台本確認画面を開く |
 | `.gitignore` | 作業状態、音声・映像素材、完成品、ローカル環境情報や秘密情報を履歴から除外する。配布ZIPを作る場合も、配布対象を絞って収録する |
 | `package.json` / `package-lock.json` | 実行コマンド、対応ランタイム、依存関係と固定バージョンを管理する。初回準備と通常制作で同じ依存を使う |
 | `config/channel.json` | 院試塾のチャンネルID、公式サイトURL、画角、想定尺、ナレーター数、3秒OP、投稿用リンクなどの既定値 |
@@ -83,8 +85,8 @@ READMEに初回セットアップと実行コマンドを記載する。対象�
 | `schemas/receipt.v1.schema.json` | 承認記録の形式を検証する。動画ID、台本版、レビュー対象のハッシュ、承認者、日時、決定などを定義する |
 | `scripts/setup.ts` / `scripts/check.ts` | 初回準備と環境の事前検査。依存、対応OS、日本語表示、ローカル音声合成などを調べ、不足項目と対処方法を表示する |
 | `scripts/prepare-review.ts` | 台本JSONから、人間がコピーできるMarkdownとレビュー対象のファイル一覧を生成。公式情報の取得状況に応じて指定の警告を先頭に出し、保存した版の識別情報を表示する |
-| `scripts/verify-approval.ts` / `human-approval.ts` | 署名付き承認を検証する。人間用の署名操作は独立したコマンドで行い、対象や内容が異なれば制作は収録前に停止する |
-| `scripts/review-choice.ts` | 最新の提出内容とレビュー対象を照合し、「承認」と修正コメントを区別する |
+| `scripts/review-server.ts` | ローカルの台本確認画面。編集の保存、レビューコメント、表示版の承認を扱う |
+| `scripts/verify-approval.ts` / `review-choice.ts` | 最新の提出版を読み出し、レビュー対象と制作時の承認記録の内容を照合する |
 | `scripts/common.ts` / `environment.ts` / `voice.ts` | 共通の入力検証、環境・VOICEVOX接続確認、読みの照合と補正、共通読み一覧の更新を行う |
 | `scripts/render.ts` | 承認照合を必須とする制作の入口。用語の読みを検証し、音声に合わせて動画と字幕を組み立てる。再試行は新しい試行フォルダを使用する |
 | `scripts/verify-video.ts` | 映像・音声が全編デコードできるか、尺、字幕範囲、OP、欠落ファイル、ハッシュを検査して結果を保存する |
@@ -94,7 +96,7 @@ READMEに初回セットアップと実行コマンドを記載する。対象�
 | `examples/lab-visit/request.md` / `script.json` / `expected.md` | 短い架空案件の依頼、台本入力と期待結果。台本停止と承認後の再開を確認できる |
 | `tests/workflow.test.ts` | 台本提出での停止、取得失敗時の警告、署名や改変の検査に使う自動テスト |
 
-承認操作はユーザー専用の経路で行う。受け渡しに署名付き承認を用いる場合、秘密鍵と検証に使う信頼済みの公開鍵は人間側で管理し、制作処理は作業フォルダの自己申告でそれらを差し替えない。承認形式を定めるだけでは承認者を確認できないため、実装時に承認元と制作側の境界を検証する。
+承認は人間用の実行境界の内側で扱う。ブラウザーの確認画面はループバックだけで待機し、制作プロセスへ台本版の承認を渡す際には内部で使い捨ての署名を生成する。鍵の作成・入力・保存はユーザーの操作に含まれない。
 
 ## 制作時に生成されるフォルダ
 
@@ -105,7 +107,7 @@ READMEに初回セットアップと実行コマンドを記載する。対象�
 | `artifacts/<動画ID>/<制作試行>/` | 合成音声、タイミング、途中映像、読みの照合結果、検証結果など。再試行は新しいフォルダを作る |
 | `deliverables/inshi-juku/videos/<動画ID>/<納品版>/` | `video.mp4`、`thumbnail.png`、`captions.srt`、`transcript.txt`、`title.txt`、`description.txt`、`verification.json`、`checksums.sha256`。人間が通し視聴と投稿に使う |
 
-別のAIに渡すときは、配布フォルダに加え、対象案件の台本版一式・受け取り側で検証できる承認記録を渡す。作業後に共通の読み一覧を別の環境で使う場合は、最新版を引き継ぐ。
+別のAIに渡すときは、配布フォルダに加え、対象案件の台本版一式を渡す。別の実行環境では人間が対象版を承認する。共通の読み一覧を使うときは最新版を引き継ぐ。
 
 ## 初回利用の確認手順
 

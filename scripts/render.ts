@@ -10,7 +10,7 @@ import {checkLocal, voice} from './environment.ts';
 import {mergeReadings, speech} from './voice.ts';
 
 const [id, revision, receiptFile] = process.argv.slice(2);
-if (!id || !revision || !receiptFile) throw new Error('使い方: npm run production -- <動画ID> <台本版> <承認ファイル>');
+if (!id || !revision || !receiptFile) throw new Error('台本確認画面から制作を開始してください');
 const {script, receipt, snapshot} = authorize(id, revision, receiptFile);
 const config: Channel = JSON.parse(snapshot.get('channel.json')!);
 if (config.id !== 'inshi-juku' || config.template !== 'practical-guide' ||

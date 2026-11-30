@@ -8,7 +8,6 @@ import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import test from 'node:test';
 import {read, root, warning, writeJson} from '../scripts/common.ts';
-import {reviewChoice} from '../scripts/review-choice.ts';
 import type {Receipt} from '../scripts/common.ts';
 
 test('台本提出で停止し、未承認・改変・不正な署名を拒否する', async () => {
@@ -30,9 +29,6 @@ test('台本提出で停止し、未承認・改変・不正な署名を拒否�
   assert.ok(child.stdout.startsWith(warning + '\n'));
   const entry = loadReview(id, 'v001');
   assert.equal(currentReview().reviewHash, entry.reviewHash);
-  assert.deepEqual(reviewChoice(' 承認 '), {kind:'approve'});
-  assert.deepEqual(reviewChoice('OPを調整'), {kind:'feedback', text:'OPを調整'});
-  assert.throws(() => reviewChoice(' '), /レビューを入力/);
   assert.ok(read(join(entry.path, 'script.md')).startsWith(warning + '\n'));
   assert.ok(!existsSync(join(sandbox, 'artifacts', id)));
 

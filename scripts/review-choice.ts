@@ -10,9 +10,3 @@ export function currentReview() {
   if (pointer.reviewHash !== entry.reviewHash) throw new Error('提出済みの台本と一致しません');
   return entry;
 }
-
-export function reviewChoice(input: string) {
-  const text = input.trim();
-  if (!text || text.length > 12000) throw new Error('「承認」か、12,000字以内のレビューを入力してください');
-  return text === '承認' ? {kind: 'approve' as const} : {kind: 'feedback' as const, text};
-}
